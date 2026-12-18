@@ -614,6 +614,21 @@ impl App {
                 .tint(Color32::from_white_alpha(70))
                 .nominal(300.0, 300.0),
         );
+        // The selected card sheds star2 particles; star is only the difficulty rating.
+        for i in 0..12 {
+            let phase = (cv.time * 0.18 + i as f32 / 12.0).fract();
+            self.draw(
+                ui,
+                cv,
+                put("star2", "star2")
+                    .at((620.0 - phase * 300.0, 334.0 + (i % 3) as f32 * 16.0))
+                    .scale(0.65 + (i % 3) as f32 * 0.25)
+                    .tint(Color32::from_white_alpha(((1.0 - phase) * 210.0) as u8))
+                    .angle(phase * PI)
+                    .nominal(24.0, 24.0)
+                    .optional(),
+            );
+        }
         self.leaderboard(ui, cv);
         let active = cv.color("SongSelectActiveText", [0, 0, 0]);
         let inactive = cv.color("SongSelectInactiveText", [255, 255, 255]);
@@ -1003,6 +1018,27 @@ impl App {
         let set = HIT_SETS[self.hit_set.min(HIT_SETS.len() - 1)];
         cv.painter(ui)
             .rect_filled(cv.rect, 0, Color32::from_rgb(14, 13, 18));
+        // A sample of kiai particles at both edges, using the same choice as song select.
+        for side in [0.0, 1.0] {
+            for i in 0..10 {
+                let phase = (cv.time * 0.22 + i as f32 / 10.0).fract();
+                let inset = 24.0 + phase * 130.0;
+                self.draw(
+                    ui,
+                    cv,
+                    put("star2", "star2")
+                        .at((
+                            if side == 0.0 { inset } else { W - inset },
+                            160.0 + i as f32 * 52.0 - phase * 50.0,
+                        ))
+                        .scale(0.65 + (i % 3) as f32 * 0.3)
+                        .tint(Color32::from_white_alpha(((1.0 - phase) * 200.0) as u8))
+                        .angle(phase * PI)
+                        .nominal(24.0, 24.0)
+                        .optional(),
+                );
+            }
+        }
         let c1: (f32, f32) = (540.0, 590.0);
         let c2: (f32, f32) = (690.0, 350.0);
         let head: (f32, f32) = (880.0, 560.0);
@@ -1127,6 +1163,17 @@ impl App {
                 .quiet(),
         );
         // Judgements of the notes already played.
+        let flash = (cv.time * 0.8).fract();
+        self.draw(
+            ui,
+            cv,
+            put("lighting", "lighting")
+                .at((380.0, 270.0))
+                .scale(0.8 + flash * 1.4)
+                .tint(cv.combo(0).gamma_multiply(1.0 - flash))
+                .nominal(100.0, 100.0)
+                .optional(),
+        );
         let judgements = "grp:Gameplay/osu!/Hit judgements";
         self.draw(
             ui,
@@ -1155,6 +1202,19 @@ impl App {
         self.ingame_board(ui, cv);
         // Cursor with its trail.
         let cursor = (800.0, 470.0);
+        for i in 0..3 {
+            let phase = (cv.time * 0.8 + i as f32 / 3.0).fract();
+            self.draw(
+                ui,
+                cv,
+                put("cursor-ripple", "cursor-ripple")
+                    .at(cursor)
+                    .scale(0.3 + phase * 1.5)
+                    .tint(Color32::from_white_alpha(((1.0 - phase) * 180.0) as u8))
+                    .nominal(128.0, 128.0)
+                    .optional(),
+            );
+        }
         let from = (620.0, 560.0);
         for j in (1..=8).rev() {
             let f = j as f32 / 9.0;

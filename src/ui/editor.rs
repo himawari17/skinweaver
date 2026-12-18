@@ -108,6 +108,27 @@ pub(crate) fn has_audio(node: &OptionNode) -> bool {
 }
 
 impl App {
+    pub(crate) fn effect_note(&self, ui: &mut egui::Ui, node: &OptionNode) {
+        if matches!(&node.target, Some(Target::File { pattern, .. }) if pattern == "cursor-ripple") {
+            ui.label(caption(self.t(
+                "Кольца расходятся от курсора при нажатии мышью или клавишами Z/X. Пустой элемент скрывает их в этом скине. Для показа замены включи «Cursor ripples» в osu!: Input → Mouse.",
+                "Rings spread from the cursor on mouse clicks or Z/X presses. A blank element hides them in this skin. Enable Cursor ripples in osu! under Input → Mouse to see replacements.",
+            )));
+        }
+        if matches!(&node.target, Some(Target::File { pattern, .. }) if pattern == "star2") {
+            ui.label(caption(self.t(
+                "Общий эффект: звёзды за выбранной картой, по краям во время kiai и у курсора. Пустой элемент отключает их везде. Звёзды сложности не меняются.",
+                "Shared effect: stars behind the selected map, at the edges during kiai and around the cursor. A blank element hides them everywhere. Difficulty stars stay unchanged.",
+            )));
+        }
+        if matches!(&node.target, Some(Target::File { pattern, .. }) if pattern == "lighting") {
+            ui.label(caption(self.t(
+                "Свечение за кругом при попадании и во время kiai (lighting.png). Пустой элемент убирает вспышку. Для показа в osu! включи «Hit lighting».",
+                "Glow behind a circle on hit and during kiai (lighting.png). A blank element hides it. Enable Hit lighting in osu! to see replacements.",
+            )));
+        }
+    }
+
     pub(crate) fn editor_ref(&self) -> &Editor {
         if self.page == Page::Modify {
             &self.modify
@@ -924,6 +945,7 @@ impl App {
             })
             .show_ui(ui, |ui| {
                 ui.set_min_width(260.0);
+                self.effect_note(ui, node);
                 let query_id = popup_id.with("query");
                 let mut query = ui.data_mut(|d| d.get_temp::<String>(query_id).unwrap_or_default());
                 let edit = ui.add(

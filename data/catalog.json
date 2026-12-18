@@ -2143,6 +2143,17 @@
               "suffixes": null
             },
             "ru": "Эффект серии комбо"
+          },
+          {
+            "name": "Hit lighting (lighting.png)",
+            "target": {
+              "type": "file",
+              "pattern": "lighting",
+              "audio": false,
+              "animated": false,
+              "suffixes": null
+            },
+            "ru": "Вспышка при попадании"
           }
         ],
         "preview": []
@@ -2623,13 +2634,30 @@
           },
           {
             "name": "lighting*.png",
-            "target": {
-              "type": "file",
-              "pattern": "lighting*",
-              "audio": false,
-              "animated": false,
-              "suffixes": null
-            },
+            "children": [
+              {
+                "name": "lightingN.png",
+                "ru": "Вспышка обычной ноты",
+                "target": {
+                  "type": "file",
+                  "pattern": "lightingN",
+                  "audio": false,
+                  "animated": true,
+                  "suffixes": null
+                }
+              },
+              {
+                "name": "lightingL.png",
+                "ru": "Вспышка длинной ноты",
+                "target": {
+                  "type": "file",
+                  "pattern": "lightingL",
+                  "audio": false,
+                  "animated": true,
+                  "suffixes": null
+                }
+              }
+            ],
             "ru": "Подсветка попаданий"
           },
           {
@@ -2812,7 +2840,7 @@
             "ru": "Непрерывный след"
           },
           {
-            "name": "star2.png",
+            "name": "Star particles (star2.png)",
             "target": {
               "type": "file",
               "pattern": "star2",
@@ -2820,7 +2848,7 @@
               "animated": false,
               "suffixes": null
             },
-            "ru": "Звёздочки курсора"
+            "ru": "Звёзды (star2.png)"
           },
           {
             "name": "[skin.ini] CursorTrailRotate",
@@ -2845,6 +2873,17 @@
           "suffixes": null
         },
         "ru": "Дым курсора"
+      },
+      {
+        "name": "Cursor click rings (cursor-ripple.png)",
+        "target": {
+          "type": "file",
+          "pattern": "cursor-ripple",
+          "audio": false,
+          "animated": false,
+          "suffixes": null
+        },
+        "ru": "Кольца при нажатии"
       }
     ],
     "preview": [],

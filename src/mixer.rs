@@ -493,6 +493,127 @@ mod tests {
     use crate::modify::Modifications;
 
     #[test]
+    fn visual_effects_can_be_hidden_replaced_and_undone_without_changing_other_elements() {
+        for stem in ["star2", "lighting", "cursor-ripple"] {
+            let root = tempfile::tempdir().unwrap();
+            let base = root.path().join("Skins/Base");
+            let donor = root.path().join("Skins/Donor");
+            fs::create_dir_all(&base).unwrap();
+            fs::create_dir_all(&donor).unwrap();
+            let library = Library::new(root.path()).unwrap();
+            let original = image::RgbaImage::from_pixel(24, 24, image::Rgba([255, 255, 255, 255]));
+            original
+                .save(base.join(format!("{}.PNG", stem.to_uppercase())))
+                .unwrap();
+            original.save(base.join(format!("{stem}@2x.png"))).unwrap();
+            original.save(base.join("star.png")).unwrap();
+            original.save(base.join("star@2x.png")).unwrap();
+            original.save(base.join("cursortrail.png")).unwrap();
+            original.save(base.join("cursor.png")).unwrap();
+            original.save(base.join("lightingN-0@2x.png")).unwrap();
+            original.save(base.join("lightingL.png")).unwrap();
+            let replacement = image::RgbaImage::from_pixel(48, 48, image::Rgba([0, 100, 255, 255]));
+            replacement
+                .save(donor.join(format!("{stem}@2x.png")))
+                .unwrap();
+            let before = crate::library::fingerprint(&base).unwrap();
+            let target = crate::catalog::catalog_ref()
+                .iter()
+                .flat_map(crate::catalog::OptionNode::leaves)
+                .find_map(|node| match &node.target {
+                    Some(target @ Target::File { pattern, .. }) if pattern == stem => {
+                        Some(target.clone())
+                    }
+                    _ => None,
+                })
+                .unwrap();
+            let cancel = AtomicBool::new(false);
+            let hidden = Selection {
+                target: target.clone(),
+                source: Source::Blank,
+            };
+            let op = modify_skins(
+                &library,
+                std::slice::from_ref(&base),
+                std::slice::from_ref(&hidden),
+                &Modifications::default(),
+                &cancel,
+                &|_, _| {},
+            )
+            .unwrap();
+            for suffix in ["", "@2x"] {
+                let bytes = fs::read(base.join(format!("{stem}{suffix}.png"))).unwrap();
+                let image = crate::modify::decode_image(&bytes).unwrap();
+                assert!(image.pixels().all(|p| p[3] == 0));
+                assert_eq!(
+                    image::open(base.join(format!("star{suffix}.png")))
+                        .unwrap()
+                        .to_rgba8(),
+                    original
+                );
+            }
+            assert_eq!(
+                image::open(base.join("cursortrail.png"))
+                    .unwrap()
+                    .to_rgba8(),
+                original
+            );
+            for file in ["cursor.png", "lightingN-0@2x.png", "lightingL.png"] {
+                assert_eq!(image::open(base.join(file)).unwrap().to_rgba8(), original);
+            }
+            library.undo(&op.id).unwrap();
+            assert_eq!(crate::library::fingerprint(&base).unwrap(), before);
+
+            // A new mix keeps the replacement's HD-only image and removes the base's SD image.
+            let selections = [Selection {
+                target,
+                source: Source::Skin(donor),
+            }];
+            create_from_skin(
+                &library,
+                &base,
+                "Replacement",
+                &selections,
+                &cancel,
+                &|_, _| {},
+            )
+            .unwrap();
+            let mixed = root.path().join("Skins/Replacement");
+            assert!(!mixed.join(format!("{}.PNG", stem.to_uppercase())).exists());
+            assert_eq!(
+                image::open(mixed.join(format!("{stem}@2x.png")))
+                    .unwrap()
+                    .to_rgba8(),
+                replacement
+            );
+            assert_eq!(
+                image::open(mixed.join("star.png")).unwrap().to_rgba8(),
+                original
+            );
+            assert_eq!(crate::library::fingerprint(&base).unwrap(), before);
+
+            // Explicit blanks must also work when a skin relies on osu!'s default particles.
+            let empty = root.path().join("Skins/Empty");
+            fs::create_dir_all(&empty).unwrap();
+            modify_skins(
+                &library,
+                &[empty.clone()],
+                &[hidden],
+                &Modifications::default(),
+                &cancel,
+                &|_, _| {},
+            )
+            .unwrap();
+            for suffix in ["", "@2x"] {
+                assert_eq!(
+                    fs::read(empty.join(format!("{stem}{suffix}.png"))).unwrap(),
+                    TRANSPARENT
+                );
+            }
+        }
+    }
+
+    #[test]
     fn legacy_credits_only_accept_assets_inside_the_source_skin() {
         assert!(credit_asset_name("C:/private/file", "Base").is_err());
         assert!(credit_asset_name("C:/osu!/Skins/Base/../other/file", "Base").is_err());

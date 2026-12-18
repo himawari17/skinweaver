@@ -3,7 +3,7 @@
 Build new osu! skins from the elements of the skins you already have, screen by screen,
 with a live preview. A Windows app written in Rust + egui.
 
-**Version 1.0.1 · Windows x64 · English and Russian UI**
+**Version 1.0.2 · Windows x64 · English and Russian UI**
 
 [Download](https://github.com/himawari17/Skinweaver/releases) · [Report a bug](https://github.com/himawari17/Skinweaver/issues) · [Русский](#русский)
 
@@ -23,7 +23,17 @@ Click any element of the scene and its variants from all your skins show up in t
 - Start from the default skin or any of your own. Save the result as a copy or straight into the skin.
 - The classic list view is still there.
 
+**Star particles.** In Song select or Gameplay, pick “Star particles (star2.png)” and choose
+“Hide star particles” or a replacement from another skin. osu! uses the same image behind the
+selected map, at the edges during kiai and around the cursor, so the change applies everywhere.
+Difficulty rating stars stay unchanged. Batch edits offer the same element under Cursor → Trail;
+choose “Blank element” to hide it. Reload the skin in osu! with `Ctrl+Alt+Shift+S` after saving.
+
 ![Stages: the main menu scene](docs/screenshots/stages.jpg)
+
+**Cursor click rings.** In Gameplay, pick “Cursor click rings (cursor-ripple.png)” to replace the expanding rings on clicks or choose “Hide click rings”. In the classic list and batch edits, find it under Cursor. To switch the effect off globally, disable “Cursor ripples” in osu! under Input → Mouse.
+
+**Hit lighting.** In Gameplay, pick “Hit lighting (lighting.png)” to replace the glow behind hit circles or choose “Hide hit lighting”. Enable “Hit lighting” in osu! to see replacements.
 
 **Before / after comparison.** Side by side or with a wipe, at one scale, with sizes and animation frames;
 compare with the previous pick, the default skin or any other skin. The wipe can be moved with a slider,
@@ -109,7 +119,7 @@ cargo run --locked --release --example bench_mix                                
 | --- | --- |
 | `src/library.rs` | library, parallel scan and cache, history and undo |
 | `src/mixer.rs`, `src/modify.rs` | building a mix, batch edits |
-| `src/catalog.rs`, `data/catalog.json` | the 333 skin elements and their groups |
+| `src/catalog.rs`, `data/catalog.json` | the 336 skin elements and their groups |
 | `src/ui/mod.rs` | window, navigation, background jobs, dialogs |
 | `src/ui/editor.rs` | element tree and source picking |
 | `src/ui/stages.rs` | stages, their elements and sounds |
@@ -162,6 +172,16 @@ This is an unofficial fan project, not affiliated with or endorsed by ppy Pty Lt
 - Основой может быть стандартный скин или любой свой. Результат сохраняется копией
   или прямо в скин.
 - Прежний вид списком тоже остался.
+
+**Звёзды-частицы.** На этапе «Выбор карты» или «Геймплей» выбери «Звёзды (star2.png)»,
+а затем «Отключить звёзды» или замену из другого скина. osu! использует одну картинку за
+выбранной картой, по краям во время kiai и у курсора, поэтому изменение применяется везде.
+Звёзды сложности не меняются. В пакетных правках этот элемент находится в «Курсор → След курсора»;
+для отключения выбери «Пустой элемент». После сохранения перезагрузи скин в osu!: `Ctrl+Alt+Shift+S`.
+
+**Кольца при нажатии.** На этапе «Геймплей» выбери «Кольца при нажатии», чтобы заменить расходящиеся от курсора кольца или выбрать «Отключить кольца». В списке и пакетных правках элемент находится в «Курсор». Чтобы выключить эффект во всей osu!, отключи «Cursor ripples» в Input → Mouse.
+
+**Вспышка при попадании.** На этапе «Геймплей» выбери «Вспышка при попадании», чтобы заменить свечение за кругом или выбрать «Отключить вспышку». Для показа замены включи «Hit lighting» в osu!.
 
 **Сравнение «Было / Станет».** Рядом или шторкой, в одном масштабе, с размерами и кадрами
 анимации; сравнить можно с прошлым выбором, со стандартным скином или с любым другим.

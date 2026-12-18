@@ -160,10 +160,37 @@ mod tests {
         check_labels(&nodes, false);
     }
     #[test]
+    fn hit_lighting_is_separate_from_mania_lighting() {
+        let nodes = catalog();
+        let targets: Vec<_> = nodes
+            .iter()
+            .flat_map(OptionNode::leaves)
+            .filter_map(|node| node.target.as_ref())
+            .collect();
+        for (file, expected) in [
+            ("lighting.png", "lighting"),
+            ("LIGHTING@2x.PNG", "lighting"),
+            ("lightingN.png", "lightingN"),
+            ("lightingN-12@2x.png", "lightingN"),
+            ("lightingL-0.png", "lightingL"),
+        ] {
+            let matched: Vec<_> = targets
+                .iter()
+                .filter(|target| target.matches(Path::new(file)))
+                .filter_map(|target| match target {
+                    Target::File { pattern, .. } => Some(pattern.as_str()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(matched, [expected], "{file}");
+        }
+    }
+
+    #[test]
     fn catalog_is_complete_and_animations_match() {
         let nodes = catalog();
         assert_eq!(nodes.len(), 5);
-        assert_eq!(nodes.iter().flat_map(OptionNode::leaves).count(), 333);
+        assert_eq!(nodes.iter().flat_map(OptionNode::leaves).count(), 336);
         let target = Target::File {
             pattern: "menu-back".into(),
             audio: false,

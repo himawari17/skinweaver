@@ -132,6 +132,9 @@ fn create_demo(root: &std::path::Path) -> Result<()> {
             "approachcircle@2x.png",
             "cursor@2x.png",
             "cursortrail@2x.png",
+            "cursor-ripple.png",
+            "star2@2x.png",
+            "lighting@2x.png",
             "hit300@2x.png",
             "hit100@2x.png",
             "default-1@2x.png",
@@ -194,5 +197,12 @@ mod tests {
         assert_eq!(skins.len(), 6);
         assert!(warnings.is_empty());
         assert_eq!(skins.iter().filter(|s| s.hidden).count(), 1);
+        for skin in skins {
+            let ring = image::open(skin.path.join("cursor-ripple.png"))
+                .unwrap()
+                .to_rgba8();
+            assert!(ring.pixels().any(|pixel| pixel[3] > 0));
+            assert!(ring.pixels().any(|pixel| pixel[3] == 0));
+        }
     }
 }

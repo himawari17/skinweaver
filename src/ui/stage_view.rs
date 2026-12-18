@@ -1005,6 +1005,7 @@ impl App {
         )));
         ui.add_space(10.0);
         self.picked_box(ui, &id);
+        self.effect_note(ui, node);
         let kind = self.kind_of(&id, node);
         // Controls.
         let hint = self.t("Найти скин…", "Find a skin…");
@@ -1050,7 +1051,17 @@ impl App {
         if !matches!(kind, Show::Colors(_) | Show::Value(..)) {
             options.push((
                 Source::Blank,
-                self.t("Пустой элемент", "Blank element").to_owned(),
+                if matches!(&node.target, Some(Target::File { pattern, .. }) if pattern == "star2")
+                {
+                    self.t("Отключить звёзды", "Hide star particles")
+                } else if matches!(&node.target, Some(Target::File { pattern, .. }) if pattern == "lighting") {
+                    self.t("Отключить вспышку", "Hide hit lighting")
+                } else if matches!(&node.target, Some(Target::File { pattern, .. }) if pattern == "cursor-ripple") {
+                    self.t("Отключить кольца", "Hide click rings")
+                } else {
+                    self.t("Пустой элемент", "Blank element")
+                }
+                .to_owned(),
                 String::new(),
                 true,
             ));

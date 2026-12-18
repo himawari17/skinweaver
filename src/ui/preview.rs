@@ -36,6 +36,7 @@ const GALLERY: &[(&str, bool, &str, &str)] = &[
     ),
     ("cursor", false, "Курсор", "Cursor"),
     ("cursortrail", false, "След курсора", "Cursor trail"),
+    ("cursor-ripple", false, "Кольца при нажатии", "Click rings"),
     ("hit300", true, "300", "300"),
     ("hit100", true, "100", "100"),
     ("hit50", true, "50", "50"),
@@ -282,6 +283,7 @@ impl App {
         if !line.is_empty() {
             ui.label(caption(line));
         }
+        self.effect_note(ui, node);
         ui.add_space(12.0);
         let after = self.effective(id);
         let before = self.previous(id);
@@ -602,11 +604,12 @@ impl App {
 
     /// osu! tints circles with the combo colour; previews do the same so white sprites read.
     pub(crate) fn combo_tint(&self, origin: &Origin, stem: &str) -> Color32 {
-        const TINTED: [&str; 4] = [
+        const TINTED: [&str; 5] = [
             "hitcircle",
             "sliderstartcircle",
             "sliderendcircle",
             "approachcircle",
+            "lighting",
         ];
         if !TINTED.contains(&stem) {
             return Color32::WHITE;

@@ -107,6 +107,7 @@ pub(crate) const STAGES: &[StageDef] = &[
             "ini:Colours/SongSelectInactiveText",
             "selection-tab",
             "star",
+            "star2",
             "menu-back",
             "grp:Interface/Song select/Bottom bar buttons",
             "mode-osu",
@@ -158,8 +159,11 @@ pub(crate) const STAGES: &[StageDef] = &[
             "grp:Gameplay/osu!/Combo Colours",
             "followpoint",
             "grp:Gameplay/osu!/Hit judgements",
+            "lighting",
             "grp:Cursor/Head",
+            "cursor-ripple",
             "grp:Cursor/Trail",
+            "star2",
             "grp:Interface/In-game/Health bar",
             "grp:Interface/In-game/Fonts",
             "grp:Interface/In-game/Key overlay",
@@ -637,6 +641,17 @@ mod tests {
         assert!(also_on(&index, rank, 0).contains(&"B"));
         let fonts = index.id("grp:Interface/In-game/Fonts").unwrap();
         assert_eq!(also_on(&index, fonts, 3), ["B", "E"]);
+        // Song-select and kiai particles use one shared skin element, not rating stars.
+        let particles = index.id("star2").unwrap();
+        assert_ne!(Some(particles), index.id("star"));
+        assert!(STAGES[1].items.contains(&"star2"));
+        assert!(STAGES[3].items.contains(&"star2"));
+        assert!(also_on(&index, particles, 1).contains(&"C"));
+        assert!(also_on(&index, particles, 3).contains(&"B"));
+        assert!(STAGES[3].items.contains(&"lighting"));
+        assert!(index.id("lighting").is_some());
+        assert!(STAGES[3].items.contains(&"cursor-ripple"));
+        assert!(index.id("cursor-ripple").is_some());
         let retry = index.id("pause-retry").unwrap();
         assert_eq!(also_on(&index, retry, 6), ["D1"]);
         // Every mod icon of the catalog has its own place on the mod select panel.
